@@ -1,0 +1,1024 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Jogo de Carreira ADS — Descubra seu Top 3</title>
+  <style>
+    :root{
+      --bg:#0b0f17;
+      --card:#121a2a;
+      --card2:#0f1626;
+      --txt:#e9eefc;
+      --muted:#a9b4d0;
+      --accent:#7c5cff;
+      --good:#35d07f;
+      --warn:#ffcc66;
+      --bad:#ff6b6b;
+      --border:rgba(255,255,255,.08);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      background: radial-gradient(1200px 600px at 20% -10%, rgba(124,92,255,.25), transparent 60%),
+                  radial-gradient(900px 500px at 90% 10%, rgba(53,208,127,.18), transparent 55%),
+                  var(--bg);
+      color:var(--txt);
+    }
+    .wrap{max-width:980px;margin:0 auto;padding:24px}
+    header{
+      display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;
+      border:1px solid var(--border);
+      background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border-radius:18px;padding:18px 18px;
+    }
+    header h1{font-size:18px;margin:0;letter-spacing:.2px}
+    header p{margin:6px 0 0;color:var(--muted);font-size:13px;max-width:720px}
+    .pill{
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.03);
+      padding:8px 10px;border-radius:999px;
+      font-size:12px;color:var(--muted);
+      display:flex;gap:8px;align-items:center;
+    }
+    .pill b{color:var(--txt);font-weight:600}
+    .grid{
+      margin-top:18px;
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap:16px;
+    }
+    @media (max-width: 900px){ .grid{grid-template-columns:1fr} }
+
+    .card{
+      border:1px solid var(--border);
+      background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.015));
+      border-radius:18px;
+      overflow:hidden;
+    }
+    .card .hd{
+      padding:14px 16px;
+      border-bottom:1px solid var(--border);
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+      background:rgba(0,0,0,.15);
+    }
+    .card .hd h2{margin:0;font-size:14px}
+    .card .bd{padding:16px}
+    .progress{
+      height:10px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;
+      border:1px solid rgba(255,255,255,.08);
+    }
+    .bar{height:100%;width:0%;background:linear-gradient(90deg, var(--accent), rgba(124,92,255,.6));}
+    .qtitle{font-size:16px;margin:0 0 6px}
+    .qdesc{margin:0 0 14px;color:var(--muted);font-size:13px;line-height:1.4}
+    .opts{display:grid;gap:10px}
+    button.opt{
+      width:100%;
+      text-align:left;
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.03);
+      color:var(--txt);
+      padding:12px 12px;
+      border-radius:14px;
+      cursor:pointer;
+      transition:.15s transform, .15s background, .15s border;
+    }
+    button.opt:hover{
+      transform:translateY(-1px);
+      background:rgba(124,92,255,.10);
+      border-color:rgba(124,92,255,.35);
+    }
+    .opt small{display:block;margin-top:4px;color:var(--muted);font-size:12px}
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:14px}
+    .btn{
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.04);
+      color:var(--txt);
+      padding:10px 12px;border-radius:12px;
+      cursor:pointer;
+      transition:.15s transform, .15s background;
+      font-size:13px;
+    }
+    .btn:hover{transform:translateY(-1px);background:rgba(255,255,255,.06)}
+    .btn.primary{background:rgba(124,92,255,.20);border-color:rgba(124,92,255,.45)}
+    .btn.primary:hover{background:rgba(124,92,255,.26)}
+    .side .bd{display:grid;gap:12px}
+    .kpi{
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.02);
+      border-radius:16px;
+      padding:12px;
+    }
+    .kpi h3{margin:0 0 6px;font-size:13px}
+    .kpi p{margin:0;color:var(--muted);font-size:12px;line-height:1.35}
+    .tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+    .tag{
+      font-size:11px;
+      padding:6px 8px;border-radius:999px;
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.02);
+      color:var(--muted);
+    }
+
+    .results{
+      display:none;
+      margin-top:16px;
+    }
+    .rank{
+      display:grid;gap:12px;
+    }
+    .roleCard{
+      border:1px solid var(--border);
+      background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.015));
+      border-radius:18px;
+      overflow:hidden;
+    }
+    .roleCard .top{
+      padding:14px 16px;
+      border-bottom:1px solid var(--border);
+      display:flex;align-items:center;justify-content:space-between;gap:12px;
+      background:rgba(0,0,0,.12);
+    }
+    .badge{
+      font-size:11px;padding:6px 10px;border-radius:999px;
+      border:1px solid var(--border);
+      color:var(--muted);
+      background:rgba(255,255,255,.02);
+      white-space:nowrap;
+    }
+    .score{
+      font-weight:700;color:var(--txt);font-size:12px;
+      background:rgba(53,208,127,.12);
+      border-color:rgba(53,208,127,.35);
+    }
+    .roleCard .mid{padding:14px 16px;display:grid;gap:10px}
+    .cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    @media (max-width: 700px){ .cols{grid-template-columns:1fr} }
+    .box{
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.02);
+      border-radius:16px;
+      padding:12px;
+    }
+    .box h4{margin:0 0 6px;font-size:13px}
+    .box ul{margin:0;padding-left:18px;color:var(--muted);font-size:12px;line-height:1.45}
+    .box p{margin:0;color:var(--muted);font-size:12px;line-height:1.45}
+    .foot{
+      padding:12px 16px;
+      border-top:1px solid var(--border);
+      display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;
+      color:var(--muted);font-size:12px;
+    }
+    .mini{
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.45;
+    }
+    .dimBar{
+      height:10px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;
+      border:1px solid rgba(255,255,255,.08);
+      margin-top:8px;
+    }
+    .dimFill{height:100%;width:0%}
+    .dimRow{display:flex;justify-content:space-between;gap:10px;align-items:center}
+    .dimRow span{font-size:12px;color:var(--muted)}
+    .dimRow b{font-size:12px}
+    footer{margin:18px 0 4px;color:var(--muted);font-size:12px}
+    a{color:var(--muted)}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Jogo de Carreira ADS — descubra seu Top 3 (sem enrolação)</h1>
+        <p>
+          Responda como você <b>gosta de trabalhar</b>. O jogo não mede “o que é melhor”, mede “o que combina com seu jeito”.
+          No final: ranking Top 3 + trilha rápida + salários (quando houver fonte recente).
+        </p>
+      </div>
+      <div class="pill">
+        <span>Modo:</span> <b id="modeLabel">Perguntas</b> • <span id="qCounter">0/0</span>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card main">
+        <div class="hd">
+          <h2 id="panelTitle">Pergunta</h2>
+          <div style="min-width:220px">
+            <div class="progress" title="Progresso">
+              <div class="bar" id="bar"></div>
+            </div>
+          </div>
+        </div>
+        <div class="bd">
+          <h3 class="qtitle" id="qTitle">—</h3>
+          <p class="qdesc" id="qDesc">—</p>
+          <div class="opts" id="opts"></div>
+
+          <div class="row">
+            <button class="btn" id="backBtn">Voltar</button>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <button class="btn" id="resetBtn">Recomeçar</button>
+              <button class="btn primary" id="skipBtn">Pular</button>
+            </div>
+          </div>
+
+          <div class="results" id="results">
+            <h3 style="margin:0 0 10px">Seu ranking Top 3</h3>
+            <div class="rank" id="rank"></div>
+
+            <div class="card" style="margin-top:14px">
+              <div class="hd"><h2>Seu “DNA” de trabalho (o que mais pesou)</h2></div>
+              <div class="bd" id="dna"></div>
+              <div class="foot">
+                <span>Dica: se o Top 1 e Top 2 vierem colados, escolha pela <b>rotina</b> que você tolera melhor.</span>
+                <button class="btn primary" id="copyBtn">Copiar resultado</button>
+              </div>
+            </div>
+
+            <div class="mini" style="margin-top:12px">
+              <b>Sobre salários:</b> use como referência (varia por cidade, senioridade, CLT/PJ e empresa).
+              Onde há fonte recente, mostramos.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="card side">
+        <div class="hd">
+          <h2>Mapa do jogo</h2>
+          <span class="badge" id="hintBadge">sincero & rápido</span>
+        </div>
+        <div class="bd">
+          <div class="kpi">
+            <h3>Como o jogo decide?</h3>
+            <p>
+              Cada resposta soma pontos em “dimensões” (Dados, Processos, Produto, Código, Infra, Segurança, QA, Design).
+              Depois, comparamos com as dimensões típicas de cada cargo e ranqueamos por afinidade.
+            </p>
+            <div class="tags">
+              <span class="tag">Dados</span><span class="tag">Processos</span><span class="tag">Produto</span>
+              <span class="tag">Código</span><span class="tag">Infra/Cloud</span><span class="tag">Segurança</span>
+              <span class="tag">QA</span><span class="tag">UX</span>
+            </div>
+          </div>
+
+          <div class="kpi">
+            <h3>Áreas/cargos cobertos</h3>
+            <p>
+              Dados/BI • Processos/BPM/RPA • Produto (PO/PM/BA) • Dev (Front/Back/Full/Mobile)
+              • QA • DevOps/Cloud • Segurança • UX/UI.
+            </p>
+          </div>
+
+          <div class="kpi">
+            <h3>Atalho anti-cansaço</h3>
+            <p>
+              Se estiver em dúvida entre duas respostas, escolha a que você faria numa semana ruim (cansaço, pressão, prazo).
+              Isso costuma revelar seu perfil real.
+            </p>
+          </div>
+
+          <div class="kpi">
+            <h3>Se você já se conhece…</h3>
+            <p>
+              Você pode responder “no instinto” e finalizar em 2–3 minutos. O Top 3 fica bem estável mesmo assim.
+            </p>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <footer>
+      Fontes salariais (quando usadas): Glassdoor Brasil (Jan/2026), Indeed (dez/2025), PM3 (set/2025), Tera (2026). Veja citações no texto final (fora do jogo).
+    </footer>
+  </div>
+
+  <script>
+    // ---------- Dimensões (vetor do seu perfil) ----------
+    const DIMS = ["dados","processos","produto","codigo","infra","seguranca","qa","ux"];
+    const DIM_LABEL = {
+      dados:"Dados",
+      processos:"Processos",
+      produto:"Produto",
+      codigo:"Código",
+      infra:"Infra/Cloud",
+      seguranca:"Segurança",
+      qa:"Qualidade (QA)",
+      ux:"UX/UI"
+    };
+
+    // ---------- Banco de Cargos (cobre “todas as áreas” principais de ADS) ----------
+    // weights: 0..10 (perfil típico do cargo)
+    // salary: texto humano (quando há fonte recente, colocamos com marca [fonte] p/ você ver no fim do chat)
+    const ROLES = [
+      // DADOS / BI
+      {
+        id:"analista_dados",
+        area:"Dados/BI",
+        title:"Analista de Dados",
+        weights:{dados:10,processos:6,produto:4,codigo:4,infra:2,seguranca:1,qa:2,ux:1},
+        routine:[
+          "Investiga indicadores, cria análises, encontra padrões e oportunidades",
+          "Trabalha muito com SQL, planilhas, BI e storytelling",
+          "Entrega decisão (não só relatório bonito)"
+        ],
+        skills:["SQL","Excel/Sheets forte","Power BI/Tableau","Noções de estatística","Comunicação com negócio"],
+        firstSteps:["Aprender SQL (SELECT/JOIN/CTE)","Criar 2 dashboards com KPIs reais","Montar 5 análises com narrativa (problema → insight → ação)"],
+        outlook:"Alta (dados virou base de decisão em quase toda empresa).",
+        salary:"Faixa comum (Brasil): júnior ~R$ 3k–5k; pleno ~R$ 5,5k–8k; sênior ~R$ 9k–12k+ [fonte]"
+      },
+      {
+        id:"analista_bi",
+        area:"Dados/BI",
+        title:"Analista de BI",
+        weights:{dados:9,processos:6,produto:4,codigo:3,infra:3,seguranca:1,qa:2,ux:1},
+        routine:[
+          "Constrói dashboards, métricas e camadas de dados (modelagem simples)",
+          "Padroniza indicadores, governança leve e performance de relatórios",
+          "Faz ponte entre números e gestão"
+        ],
+        skills:["Power BI (DAX)","Modelagem (star schema)","SQL","Boa visão de KPI","Documentação"],
+        firstSteps:["Dominar Power BI + DAX básico","Criar dashboard de operação (SLA, tempo, fila)","Aprender modelagem dimensional (básico)"],
+        outlook:"Alta (BI é porta de entrada forte e tem demanda constante).",
+        salary:"Média Brasil reportada em plataformas: ~R$ 5k–6k/mês, com variação por senioridade [fonte]"
+      },
+      {
+        id:"cientista_dados",
+        area:"Dados/BI",
+        title:"Cientista de Dados (DS)",
+        weights:{dados:10,processos:5,produto:5,codigo:6,infra:4,seguranca:1,qa:2,ux:1},
+        routine:[
+          "Modelos estatísticos/ML, previsões, segmentações, experimentos",
+          "Mais código e matemática que BI",
+          "Precisa de problema bem definido (senão vira caos)"
+        ],
+        skills:["Python","Estatística","ML (sklearn)","Experimentação","Comunicação"],
+        firstSteps:["Projetos de ML simples (churn, previsão)","Portfólio com notebooks + explicação","Aprender métricas e validação"],
+        outlook:"Média/Alta (ótimo salário, mas entrada é mais difícil).",
+        salary:"Varia muito; geralmente acima de Analista de Dados em níveis pleno/sênior (sem uma fonte única aqui)."
+      },
+      {
+        id:"engenheiro_dados",
+        area:"Dados/BI",
+        title:"Engenheiro de Dados",
+        weights:{dados:8,processos:6,produto:3,codigo:8,infra:8,seguranca:2,qa:2,ux:0},
+        routine:[
+          "Pipelines, integrações, qualidade de dados, performance",
+          "Cloud, ferramentas de ETL/ELT, orquestração",
+          "Menos apresentação, mais estrutura"
+        ],
+        skills:["Python/SQL","Cloud (GCP/AWS/Azure)","Airflow/dbt","Modelagem","Observabilidade"],
+        firstSteps:["Aprender SQL avançado + pipelines simples","Fazer projeto com ingestão + dashboard","Entender cloud básica"],
+        outlook:"Alta (dados em escala precisa de engenharia).",
+        salary:"Geralmente alto em pleno/sênior, mas varia demais por stack/empresa (sem fonte única aqui)."
+      },
+
+      // PROCESSOS / BPM / RPA / AUTOMAÇÃO
+      {
+        id:"analista_processos",
+        area:"Processos/Automação",
+        title:"Analista de Processos",
+        weights:{dados:6,processos:10,produto:6,codigo:2,infra:1,seguranca:1,qa:4,ux:1},
+        routine:[
+          "Mapeia processos (AS IS / TO BE), detecta gargalos e define melhorias",
+          "Cria padrões, fluxos, indicadores e governança do trabalho",
+          "Ajuda times a executar com menos retrabalho"
+        ],
+        skills:["BPMN","Levantamento de requisitos","Indicadores de processo","Facilitação","Documentação"],
+        firstSteps:["Aprender BPMN (básico)","Mapear 2 processos reais do seu trabalho","Criar indicadores (tempo, fila, retrabalho)"],
+        outlook:"Alta em operações/logística/serviços (processo bem desenhado economiza dinheiro).",
+        salary:"Média Brasil em plataformas: ~R$ 3,5k–4,3k/mês (varia por senioridade) [fonte]"
+      },
+      {
+        id:"analista_bpm",
+        area:"Processos/Automação",
+        title:"Analista de BPM",
+        weights:{dados:6,processos:10,produto:6,codigo:3,infra:1,seguranca:1,qa:4,ux:1},
+        routine:[
+          "Mais foco em governança de processos e melhoria contínua",
+          "Trabalha com áreas diferentes e padroniza o jeito de operar",
+          "Pode virar consultivo/estratégico com o tempo"
+        ],
+        skills:["BPMN","Gestão da mudança","KPIs","Workshops","Ferramentas BPM"],
+        firstSteps:["Treinar BPMN + documentação enxuta","Criar playbook de processo","Rodar um ciclo de melhoria (PDCA)"],
+        outlook:"Boa (especialmente em empresas grandes).",
+        salary:"Média reportada em plataformas varia bastante; referência: ~R$ 3,6k/mês (Brasil) [fonte]"
+      },
+      {
+        id:"rpa_dev",
+        area:"Processos/Automação",
+        title:"Especialista/Dev de RPA (Automação)",
+        weights:{dados:6,processos:9,produto:4,codigo:6,infra:3,seguranca:2,qa:4,ux:0},
+        routine:[
+          "Automatiza tarefas repetitivas (robôs), integra sistemas e reduz tempo operacional",
+          "Mistura processo + um pouco de código",
+          "Impacto rápido (economia visível)"
+        ],
+        skills:["Power Automate/UiPath","Lógica de automação","Integrações","Tratamento de exceções","Documentação"],
+        firstSteps:["Automatizar 3 tarefas pequenas (e medir tempo)","Aprender conectores/APIs básicas","Criar padrão de governança de robôs"],
+        outlook:"Alta (muitas empresas ainda têm processos manuais).",
+        salary:"Varia por ferramenta e senioridade (sem fonte única aqui)."
+      },
+
+      // PRODUTO / NEGÓCIO / REQUISITOS
+      {
+        id:"product_owner",
+        area:"Produto",
+        title:"Product Owner (PO)",
+        weights:{dados:6,processos:7,produto:10,codigo:1,infra:1,seguranca:1,qa:3,ux:4},
+        routine:[
+          "Define prioridades do backlog e o que entra primeiro",
+          "Traduz necessidades em histórias claras e valida entrega",
+          "É dono do “por quê” e do “o quê” (bem estratégico)"
+        ],
+        skills:["Discovery básico","Escrita de histórias","Priorização (RICE/MoSCoW)","Negociação","Visão de valor"],
+        firstSteps:["Treinar escrita de histórias + critérios de aceite","Aprender priorização","Criar 1 case de produto (problema → métrica → solução)"],
+        outlook:"Alta (produto bem guiado = dinheiro).",
+        salary:"Plataformas reportam ~R$ 6,7k–12,4k/mês (Brasil) e média ~R$ 10k [fonte]"
+      },
+      {
+        id:"product_manager",
+        area:"Produto",
+        title:"Product Manager (PM)",
+        weights:{dados:7,processos:6,produto:10,codigo:1,infra:1,seguranca:1,qa:2,ux:5},
+        routine:[
+          "Mais visão e estratégia que PO: posicionamento, metas, roadmap, impacto",
+          "Conecta negócio, tech e usuário",
+          "Mede resultado (não só entrega)"
+        ],
+        skills:["Estratégia","Métricas (North Star)","Go-to-market básico","Pesquisa","Comunicação executiva"],
+        firstSteps:["Aprender métricas e estratégia de produto","Fazer 1 case completo (com trade-offs)","Treinar comunicação e alinhamento"],
+        outlook:"Alta (mas costuma exigir bagagem).",
+        salary:"Faixas citadas em relatórios e escolas: ~R$ 6k–10k (júnior), ~R$ 11k–17k (pleno), ~R$ 18k–25k (sênior) [fonte]"
+      },
+      {
+        id:"business_analyst",
+        area:"Produto/Negócio",
+        title:"Analista de Negócios / Requisitos (BA)",
+        weights:{dados:6,processos:9,produto:8,codigo:2,infra:1,seguranca:1,qa:4,ux:2},
+        routine:[
+          "Levantamento de requisitos, regras de negócio, alinhamento entre áreas",
+          "Desenha fluxo, valida entendimento e reduz ruído",
+          "Ótimo para quem gosta de organizar e ser ponte"
+        ],
+        skills:["Requisitos","BPMN/UML básico","Documentação clara","Alinhamento","Pensamento sistêmico"],
+        firstSteps:["Praticar user stories + regras","Modelar 2 fluxos do seu dia a dia","Treinar entrevista com stakeholders"],
+        outlook:"Boa (empresas sempre precisam de tradução negócio↔tech).",
+        salary:"Varia muito por setor e senioridade (sem fonte única aqui)."
+      },
+
+      // DEV (Front/Back/Full/Mobile)
+      {
+        id:"backend",
+        area:"Desenvolvimento",
+        title:"Dev Backend",
+        weights:{dados:4,processos:4,produto:2,codigo:10,infra:5,seguranca:3,qa:3,ux:0},
+        routine:["APIs, regras de negócio, performance, integrações","Mais lógica e menos interface","Muito código e testes"],
+        skills:["Java/C#/Node/Python","APIs REST","Banco de dados","Testes","Boas práticas"],
+        firstSteps:["Fazer 2 APIs simples + CRUD","Aprender autenticação","Testes automatizados básicos"],
+        outlook:"Alta (fundamental em qualquer produto).",
+        salary:"Varia demais por stack/empresa (sem fonte única aqui)."
+      },
+      {
+        id:"frontend",
+        area:"Desenvolvimento",
+        title:"Dev Frontend",
+        weights:{dados:2,processos:3,produto:3,codigo:9,infra:3,seguranca:2,qa:3,ux:6},
+        routine:["Interfaces, performance no navegador, experiência do usuário","Muito detalhe visual e comportamento","Código + UX na prática"],
+        skills:["HTML/CSS/JS","React/Vue","Acessibilidade","Testes","Performance"],
+        firstSteps:["Clonar 2 interfaces com responsivo","Consumir API","Acessibilidade básica"],
+        outlook:"Alta (produto precisa de UI boa).",
+        salary:"Varia demais por stack/empresa (sem fonte única aqui)."
+      },
+      {
+        id:"fullstack",
+        area:"Desenvolvimento",
+        title:"Dev Full Stack",
+        weights:{dados:3,processos:4,produto:3,codigo:10,infra:4,seguranca:2,qa:3,ux:3},
+        routine:["Um pouco de tudo: back + front","Bom pra quem curte variedade","Pode ser puxado por contexto"],
+        skills:["JS/TS","APIs","Banco","Framework web","Deploy básico"],
+        firstSteps:["Projeto end-to-end simples","Deploy em cloud","Autenticação + CRUD"],
+        outlook:"Alta, especialmente em times menores.",
+        salary:"Varia demais por stack/empresa (sem fonte única aqui)."
+      },
+      {
+        id:"mobile",
+        area:"Desenvolvimento",
+        title:"Dev Mobile",
+        weights:{dados:2,processos:3,produto:3,codigo:9,infra:3,seguranca:2,qa:3,ux:5},
+        routine:["Apps iOS/Android, performance, UX","Ciclo de release e lojas","Detalhe de interface e estado"],
+        skills:["React Native/Flutter","APIs","Testes","Publicação","UX mobile"],
+        firstSteps:["App simples (lista + login)","Consumir API","Publicar build de teste"],
+        outlook:"Boa (depende do setor).",
+        salary:"Varia demais por stack/empresa (sem fonte única aqui)."
+      },
+
+      // QA
+      {
+        id:"qa_analyst",
+        area:"Qualidade",
+        title:"QA / Analista de Testes",
+        weights:{dados:4,processos:7,produto:4,codigo:4,infra:2,seguranca:1,qa:10,ux:2},
+        routine:["Previne bugs, define cenários, automatiza testes quando possível","Excelente pra quem ama ordem e padrão","Impacto direto na experiência"],
+        skills:["Testes funcionais","Cenários","Automação (Cypress/Selenium)","Comunicação","Raciocínio lógico"],
+        firstSteps:["Aprender testes + escrita de casos","Montar suíte mínima de regressão","Automatizar 1 fluxo crítico"],
+        outlook:"Boa (qualidade é diferencial, especialmente em times maduros).",
+        salary:"Varia por automação e senioridade (sem fonte única aqui)."
+      },
+
+      // DevOps / Cloud
+      {
+        id:"devops",
+        area:"Infra/Cloud",
+        title:"DevOps / SRE",
+        weights:{dados:3,processos:6,produto:2,codigo:6,infra:10,seguranca:4,qa:3,ux:0},
+        routine:["Deploy, automação, observabilidade, estabilidade","Trabalho com incidentes e escala","Mais técnica e infraestrutura"],
+        skills:["Linux","CI/CD","Cloud","Kubernetes","Observabilidade"],
+        firstSteps:["Aprender CI/CD básico","Subir app e monitorar","Estudar fundamentos de cloud"],
+        outlook:"Alta (infra boa sustenta o produto).",
+        salary:"Geralmente alto em pleno/sênior, mas varia muito (sem fonte única aqui)."
+      },
+      {
+        id:"cloud_arch",
+        area:"Infra/Cloud",
+        title:"Arquiteto(a) Cloud/Soluções",
+        weights:{dados:3,processos:7,produto:5,codigo:4,infra:10,seguranca:5,qa:2,ux:0},
+        routine:["Desenha arquitetura, padrões e decisões de alto impacto","Mais estratégico e técnico","Requer experiência"],
+        skills:["Arquitetura","Cloud","Segurança básica","Custo/eficiência","Comunicação"],
+        firstSteps:["Construir base (cloud + redes)","Estudar arquiteturas referência","Participar de decisões técnicas"],
+        outlook:"Alta (papel crítico em empresas maiores).",
+        salary:"Geralmente alto, mas depende muito do nível/empresa (sem fonte única aqui)."
+      },
+
+      // Segurança
+      {
+        id:"security_analyst",
+        area:"Segurança",
+        title:"Analista de Segurança",
+        weights:{dados:4,processos:6,produto:2,codigo:4,infra:6,seguranca:10,qa:3,ux:0},
+        routine:["Políticas, controles, análise de vulnerabilidade, incidentes","Área séria e com responsabilidade","Exige consistência e estudo contínuo"],
+        skills:["Fundamentos de segurança","Redes","IAM","Vulnerabilidades","Boas práticas"],
+        firstSteps:["Aprender fundamentos + OWASP","Montar laboratório","Certificações básicas (opcional)"],
+        outlook:"Alta (risco e compliance só aumentam).",
+        salary:"Varia muito por certificação e senioridade (sem fonte única aqui)."
+      },
+
+      // UX/UI
+      {
+        id:"ux_designer",
+        area:"UX/UI",
+        title:"UX/UI Designer",
+        weights:{dados:3,processos:4,produto:6,codigo:1,infra:0,seguranca:0,qa:2,ux:10},
+        routine:["Pesquisa, fluxo, protótipo, testes com usuário","Muito humano e contexto","Ótimo se você curte comportamento e estética"],
+        skills:["Figma","Pesquisa","Arquitetura da informação","Prototipagem","Teste"],
+        firstSteps:["2 cases completos (problema→pesquisa→solução)","Portfólio bem explicado","Aprender heurísticas e acessibilidade"],
+        outlook:"Boa (melhor em empresas orientadas a produto).",
+        salary:"Varia bastante por empresa e nível (sem fonte única aqui)."
+      },
+    ];
+
+    // ---------- Perguntas (cada resposta soma pontos nas dimensões) ----------
+    // Você pediu “todas as áreas possíveis” — então as perguntas cobrem o espectro inteiro.
+    const QUESTIONS = [
+      {
+        title:"Quando você pega uma tarefa nova, o que te dá mais prazer?",
+        desc:"Escolha a opção que te deixa mais motivada (mesmo quando tá cansada).",
+        options:[
+          {t:"Achar padrões e explicar o que os números dizem", d:"dados↑", add:{dados:4,processos:2,produto:1}},
+          {t:"Organizar um fluxo caótico e deixar claro o passo a passo", d:"processos↑", add:{processos:4,qa:1,produto:1}},
+          {t:"Definir o que deve ser feito primeiro e por quê", d:"produto↑", add:{produto:4,processos:2,dados:1}},
+          {t:"Construir algo funcionando com código", d:"código↑", add:{codigo:4,infra:1,qa:1}},
+        ]
+      },
+      {
+        title:"Seu “dia perfeito” de trabalho tem mais…",
+        desc:"Pense no tipo de rotina que você aguenta por meses.",
+        options:[
+          {t:"Dashboards, métricas e decisões", d:"dados/BI", add:{dados:4,processos:1,produto:1}},
+          {t:"Workshops, mapeamento e melhorias", d:"processos/BPM", add:{processos:4,produto:1,qa:1}},
+          {t:"Backlog, prioridade e alinhamento com times", d:"produto (PO/PM/BA)", add:{produto:4,processos:1,ux:1}},
+          {t:"Deploy, performance, infraestrutura e automação", d:"infra/devops", add:{infra:4,codigo:2,processos:1}},
+        ]
+      },
+      {
+        title:"Quanto você quer “codar” no dia a dia?",
+        desc:"Não é sobre “saber”, é sobre gostar da rotina.",
+        options:[
+          {t:"Quase nada (prefiro decidir e organizar)", d:"estratégico", add:{produto:3,processos:3}},
+          {t:"Um pouco (automação leve, low-code, consultas)", d:"híbrido", add:{processos:2,dados:2,codigo:1}},
+          {t:"Bastante (gosto de construir)", d:"dev", add:{codigo:4,qa:1}},
+          {t:"Muito + infra (gosto de stack e estabilidade)", d:"devops", add:{infra:4,codigo:2}},
+        ]
+      },
+      {
+        title:"Quando algo dá errado, você prefere…",
+        desc:"Seu instinto natural de resolução.",
+        options:[
+          {t:"Ir nos dados pra achar a causa raiz", d:"dados", add:{dados:4,processos:1}},
+          {t:"Rever o processo e fechar brechas", d:"processos", add:{processos:4,qa:1}},
+          {t:"Repriorizar e alinhar expectativas", d:"produto", add:{produto:4,processos:1}},
+          {t:"Debugar e corrigir tecnicamente", d:"código", add:{codigo:4,qa:1}},
+        ]
+      },
+      {
+        title:"Você se sente melhor sendo…",
+        desc:"Qual papel te dá sensação de controle bom (não sufocante).",
+        options:[
+          {t:"A pessoa que traduz números em decisão", d:"analytics", add:{dados:4,produto:1}},
+          {t:"A pessoa que desenha o fluxo e a regra", d:"processos/BA", add:{processos:4,produto:2}},
+          {t:"A pessoa que define prioridade e valor", d:"PO/PM", add:{produto:4,dados:1,ux:1}},
+          {t:"A pessoa que entrega a solução técnica", d:"dev", add:{codigo:4,infra:1}},
+        ]
+      },
+      {
+        title:"Como você lida com gente e alinhamento?",
+        desc:"Seja honesta: isso pesa muito na escolha.",
+        options:[
+          {t:"Prefiro pouco contato, foco e entrega", d:"mais técnico", add:{dados:2,codigo:2,infra:1}},
+          {t:"Ok com contato moderado (reuniões objetivas)", d:"equilíbrio", add:{processos:2,produto:2,dados:1}},
+          {t:"Gosto de alinhar, negociar e conduzir", d:"produto", add:{produto:4,processos:1}},
+          {t:"Gosto de pesquisa e entender usuário", d:"ux", add:{ux:4,produto:2}},
+        ]
+      },
+      {
+        title:"Você prefere trabalhar com…",
+        desc:"O “material” do seu trabalho.",
+        options:[
+          {t:"Dados (tabelas, métricas, relatórios)", d:"dados", add:{dados:4}},
+          {t:"Fluxos e regras (quem faz o quê, quando)", d:"processos", add:{processos:4}},
+          {t:"Produto (problema do usuário e valor)", d:"produto", add:{produto:4,ux:1}},
+          {t:"Tecnologia (arquitetura, código, infra)", d:"tech", add:{codigo:3,infra:3}},
+        ]
+      },
+      {
+        title:"Qual tipo de “desafio” te prende mais?",
+        desc:"O que te deixa curiosa, não ansiosa.",
+        options:[
+          {t:"Descobrir por que um indicador piorou", d:"dados", add:{dados:4,processos:1}},
+          {t:"Reduzir retrabalho e tempo de ciclo", d:"processos/qa", add:{processos:4,qa:2}},
+          {t:"Descobrir o que construir pra gerar valor", d:"produto", add:{produto:4,dados:1}},
+          {t:"Tornar sistema mais rápido e robusto", d:"infra/dev", add:{infra:3,codigo:3}},
+        ]
+      },
+      {
+        title:"Você curte padronização e checklist?",
+        desc:"Isso diferencia muito Processos/QA de Produto/UX.",
+        options:[
+          {t:"SIM, me dá paz", d:"processos/qa", add:{processos:3,qa:3}},
+          {t:"Um pouco, mas sem burocracia", d:"equilíbrio", add:{processos:2,produto:1,qa:1}},
+          {t:"Não, me trava", d:"produto/ux", add:{produto:2,ux:2}},
+          {t:"Prefiro automação do que checklist", d:"rpa/devops", add:{codigo:2,infra:2,processos:1}},
+        ]
+      },
+      {
+        title:"Se te derem um sistema ruim pra melhorar, você faria primeiro…",
+        desc:"Escolha o primeiro passo instintivo.",
+        options:[
+          {t:"Mapear o processo e pontos de falha", d:"processos", add:{processos:4,qa:1}},
+          {t:"Definir KPIs e medir antes/depois", d:"dados", add:{dados:4,processos:1}},
+          {t:"Entender usuários e redefinir prioridades", d:"produto/ux", add:{produto:3,ux:2}},
+          {t:"Refatorar e corrigir arquitetura/código", d:"dev", add:{codigo:4,infra:1}},
+        ]
+      },
+      {
+        title:"Seu risco tolerado é mais…",
+        desc:"Rotina de pressão/instabilidade vs previsibilidade.",
+        options:[
+          {t:"Prefiro previsibilidade e clareza", d:"processos/qa", add:{processos:3,qa:2}},
+          {t:"Ok com incerteza se eu tiver dados", d:"dados", add:{dados:3,produto:1}},
+          {t:"Curto dinamismo e decisões rápidas", d:"produto", add:{produto:3,processos:1}},
+          {t:"Ok com incidente técnico e plantão", d:"devops", add:{infra:4,codigo:1}},
+        ]
+      },
+      {
+        title:"Qual frase te descreve melhor?",
+        desc:"A mais parecida com você, sem romantizar.",
+        options:[
+          {t:"Eu organizo o caos com processos", d:"processos", add:{processos:4,produto:1}},
+          {t:"Eu enxergo o que ninguém vê nos dados", d:"dados", add:{dados:4,produto:1}},
+          {t:"Eu decido o que importa e foco no valor", d:"produto", add:{produto:4,dados:1}},
+          {t:"Eu construo a solução técnica de ponta a ponta", d:"dev", add:{codigo:4,infra:1}},
+        ]
+      },
+    ];
+
+    // ---------- Estado ----------
+    const state = {
+      i:0,
+      answers:[], // {qIndex, optionIndex}
+      profile: Object.fromEntries(DIMS.map(d=>[d,0])),
+    };
+
+    // ---------- Helpers ----------
+    const el = (id)=>document.getElementById(id);
+
+    function clamp(n,min,max){ return Math.max(min, Math.min(max,n)); }
+
+    function addToProfile(add){
+      for(const k of Object.keys(add)){
+        state.profile[k] = (state.profile[k] || 0) + add[k];
+      }
+    }
+    function subtractFromProfile(add){
+      for(const k of Object.keys(add)){
+        state.profile[k] = (state.profile[k] || 0) - add[k];
+      }
+    }
+
+    function dot(a,b){
+      let s=0;
+      for(const d of DIMS) s += (a[d]||0)*(b[d]||0);
+      return s;
+    }
+    function norm(v){
+      return Math.sqrt(dot(v,v));
+    }
+    function cosineSim(a,b){
+      const na=norm(a), nb=norm(b);
+      if(na===0 || nb===0) return 0;
+      return dot(a,b)/(na*nb);
+    }
+
+    function pct(n){ return Math.round(n*100); }
+
+    function roleVector(role){
+      const v = {};
+      for(const d of DIMS) v[d] = role.weights[d] || 0;
+      return v;
+    }
+
+    function summarizeDNA(profile){
+      const entries = DIMS.map(d=>[d, profile[d]||0]).sort((a,b)=>b[1]-a[1]);
+      const top = entries.slice(0,4);
+      return {entries, top};
+    }
+
+    function renderDNA(){
+      const dna = el("dna");
+      dna.innerHTML = "";
+      const {entries, top} = summarizeDNA(state.profile);
+
+      const topLine = document.createElement("div");
+      topLine.className="mini";
+      topLine.innerHTML = `Top forças: <b>${top.map(([d])=>DIM_LABEL[d]).join(", ")}</b>`;
+      dna.appendChild(topLine);
+
+      for(const [d,val] of entries){
+        const row = document.createElement("div");
+        row.style.marginTop="10px";
+
+        const r = document.createElement("div");
+        r.className="dimRow";
+        r.innerHTML = `<span>${DIM_LABEL[d]}</span><b>${val}</b>`;
+        row.appendChild(r);
+
+        const bar = document.createElement("div");
+        bar.className="dimBar";
+        const fill = document.createElement("div");
+        fill.className="dimFill";
+        // Largura relativa ao maior valor
+        const max = Math.max(...entries.map(e=>e[1]), 1);
+        const w = clamp((val/max)*100,0,100);
+        fill.style.width = w + "%";
+        // Corzinha simples sem paleta fixa (deixa dinâmico)
+        fill.style.background = `linear-gradient(90deg, rgba(124,92,255,.9), rgba(53,208,127,.6))`;
+        bar.appendChild(fill);
+        row.appendChild(bar);
+
+        dna.appendChild(row);
+      }
+    }
+
+    function computeRanking(){
+      const prof = state.profile;
+      const scored = ROLES.map(role=>{
+        const sim = cosineSim(prof, roleVector(role));
+        return {role, sim};
+      }).sort((a,b)=>b.sim-a.sim);
+
+      return scored;
+    }
+
+    function renderResults(){
+      const results = el("results");
+      results.style.display = "block";
+
+      const scored = computeRanking();
+      const top3 = scored.slice(0,3);
+
+      const rank = el("rank");
+      rank.innerHTML = "";
+
+      top3.forEach((item,idx)=>{
+        const r = item.role;
+        const score = pct(item.sim);
+
+        const card = document.createElement("div");
+        card.className="roleCard";
+
+        const top = document.createElement("div");
+        top.className="top";
+        top.innerHTML = `
+          <div style="display:flex;flex-direction:column;gap:2px">
+            <div style="font-weight:800;font-size:14px">#${idx+1} • ${r.title}</div>
+            <div class="mini">${r.area}</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end">
+            <span class="badge score">Afinidade: ${score}%</span>
+            <span class="badge">${r.outlook}</span>
+          </div>
+        `;
+        card.appendChild(top);
+
+        const mid = document.createElement("div");
+        mid.className="mid";
+
+        const cols = document.createElement("div");
+        cols.className="cols";
+
+        const box1 = document.createElement("div");
+        box1.className="box";
+        box1.innerHTML = `
+          <h4>O que você faria na prática</h4>
+          <ul>${r.routine.map(x=>`<li>${x}</li>`).join("")}</ul>
+        `;
+
+        const box2 = document.createElement("div");
+        box2.className="box";
+        // “por que combina”: pega as 3 dimensões mais altas do cargo e cruza com seu DNA
+        const roleDims = Object.entries(r.weights).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([d])=>DIM_LABEL[d]);
+        const youTop = summarizeDNA(state.profile).top.slice(0,3).map(([d])=>DIM_LABEL[d]);
+        box2.innerHTML = `
+          <h4>Por que isso combina com você</h4>
+          <p>
+            Esse cargo puxa forte: <b>${roleDims.join(", ")}</b>.<br/>
+            Seu perfil respondeu mais alto em: <b>${youTop.join(", ")}</b>.<br/>
+            Quanto maior essa sobreposição, maior sua chance de gostar da rotina.
+          </p>
+        `;
+
+        cols.appendChild(box1);
+        cols.appendChild(box2);
+
+        const cols2 = document.createElement("div");
+        cols2.className="cols";
+
+        const box3 = document.createElement("div");
+        box3.className="box";
+        box3.innerHTML = `
+          <h4>Hard skills (pra começar bem)</h4>
+          <ul>${r.skills.map(x=>`<li>${x}</li>`).join("")}</ul>
+        `;
+
+        const box4 = document.createElement("div");
+        box4.className="box";
+        box4.innerHTML = `
+          <h4>Trilha rápida (primeiras 2–4 semanas)</h4>
+          <ul>${r.firstSteps.map(x=>`<li>${x}</li>`).join("")}</ul>
+        `;
+
+        cols2.appendChild(box3);
+        cols2.appendChild(box4);
+
+        mid.appendChild(cols);
+        mid.appendChild(cols2);
+
+        card.appendChild(mid);
+
+        const foot = document.createElement("div");
+        foot.className="foot";
+        foot.innerHTML = `
+          <span><b>Salário (referência):</b> ${r.salary}</span>
+          <span class="badge">Área: ${r.area}</span>
+        `;
+        card.appendChild(foot);
+
+        rank.appendChild(card);
+      });
+
+      renderDNA();
+    }
+
+    function updateUI(){
+      const total = QUESTIONS.length;
+      el("qCounter").textContent = `${state.i+1}/${total}`;
+      el("bar").style.width = `${(state.i/total)*100}%`;
+
+      if(state.i >= total){
+        el("modeLabel").textContent = "Resultado";
+        el("panelTitle").textContent = "Ranking";
+        el("qTitle").textContent = "Fim do jogo 🎯";
+        el("qDesc").textContent = "Pronto. Aqui está o Top 3 que mais combina com seu jeito de trabalhar.";
+        el("opts").innerHTML = "";
+        el("backBtn").disabled = state.answers.length===0;
+        el("skipBtn").style.display="none";
+        renderResults();
+        return;
+      }
+
+      el("modeLabel").textContent = "Perguntas";
+      el("panelTitle").textContent = "Pergunta";
+      el("results").style.display = "none";
+      el("skipBtn").style.display="inline-block";
+
+      const q = QUESTIONS[state.i];
+      el("qTitle").textContent = q.title;
+      el("qDesc").textContent = q.desc;
+
+      const opts = el("opts");
+      opts.innerHTML = "";
+
+      q.options.forEach((op,idx)=>{
+        const b = document.createElement("button");
+        b.className="opt";
+        b.innerHTML = `${op.t}<small>${op.d}</small>`;
+        b.onclick = ()=>choose(idx);
+        opts.appendChild(b);
+      });
+
+      el("backBtn").disabled = state.answers.length===0;
+    }
+
+    function choose(optionIndex){
+      const q = QUESTIONS[state.i];
+      const op = q.options[optionIndex];
+
+      state.answers.push({qIndex:state.i, optionIndex});
+      addToProfile(op.add);
+
+      state.i++;
+      updateUI();
+    }
+
+    function goBack(){
+      if(state.answers.length===0) return;
+      // se já estava no resultado, volta para última pergunta
+      if(state.i >= QUESTIONS.length){
+        // limpar resultados apenas voltando i
+        state.i = QUESTIONS.length-1;
+        el("skipBtn").style.display="inline-block";
+        el("results").style.display="none";
+      }else{
+        state.i = Math.max(0, state.i-1);
+      }
+
+      const last = state.answers.pop();
+      const q = QUESTIONS[last.qIndex];
+      const op = q.options[last.optionIndex];
+      subtractFromProfile(op.add);
+
+      updateUI();
+    }
+
+    function skip(){
+      state.answers.push({qIndex:state.i, optionIndex:null});
+      state.i++;
+      updateUI();
+    }
+
+    function resetAll(){
+      state.i=0;
+      state.answers=[];
+      state.profile = Object.fromEntries(DIMS.map(d=>[d,0]));
+      updateUI();
+    }
+
+    function copyResult(){
+      const scored = computeRanking().slice(0,3);
+      const dna = summarizeDNA(state.profile).top.map(([d,v])=>`${DIM_LABEL[d]}=${v}`).join(", ");
+
+      const txt =
+`Top 3 (Afinidade):
+1) ${scored[0].role.title} — ${pct(scored[0].sim)}%
+2) ${scored[1].role.title} — ${pct(scored[1].sim)}%
+3) ${scored[2].role.title} — ${pct(scored[2].sim)}%
+
+DNA:
+${dna}
+
+Obs.: salários no HTML são referências (variam por cidade/nível/CLT-PJ).`;
+
+      navigator.clipboard.writeText(txt).then(()=>{
+        el("copyBtn").textContent = "Copiado ✓";
+        setTimeout(()=> el("copyBtn").textContent="Copiar resultado", 1400);
+      }).catch(()=>{
+        alert("Não consegui copiar automaticamente. Selecione e copie manualmente.");
+      });
+    }
+
+    // ---------- Bind ----------
+    el("backBtn").onclick = goBack;
+    el("skipBtn").onclick = skip;
+    el("resetBtn").onclick = resetAll;
+    el("copyBtn").onclick = copyResult;
+
+    // Start
+    el("qCounter").textContent = `1/${QUESTIONS.length}`;
+    updateUI();
+  </script>
+</body>
+</html>
